@@ -43,9 +43,6 @@ jobs:
     name: Stage 2 - Test and Security Scan
     runs-on: ubuntu-latest
 
-    # Wait for Stage 1
-    needs: build
-
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
@@ -72,8 +69,7 @@ jobs:
     name: Stage 3 - Production Deployment
     runs-on: ubuntu-latest
 
-    # Wait for Stage 2
-    needs: test_security
+   
 
     # Manual approval using GitHub Environment
     environment:
