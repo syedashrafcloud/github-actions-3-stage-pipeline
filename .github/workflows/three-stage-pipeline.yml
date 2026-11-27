@@ -1,0 +1,92 @@
+
+name: Three Stage Sequential CI-CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  # =====================================
+  # STAGE 1: BUILD
+  # =====================================
+  build:
+    name: Stage 1 - Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Build Application
+        run: npm run build
+
+
+  # =====================================
+  # STAGE 2: TEST AND SECURITY SCAN
+  # =====================================
+  test_security:
+    name: Stage 2 - Test and Security Scan
+    runs-on: ubuntu-latest
+
+    # Wait for Stage 1
+    needs: build
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Run Application Tests
+        run: npm test
+
+      - name: Dependency Vulnerability Scan
+        run: npm audit --audit-level=high
+
+
+  # =====================================
+  # STAGE 3: DEPLOYMENT
+  # =====================================
+  deploy:
+    name: Stage 3 - Production Deployment
+    runs-on: ubuntu-latest
+
+    # Wait for Stage 2
+    needs: test_security
+
+    # Manual approval using GitHub Environment
+    environment:
+      name: production
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Deployment Started
+        run: |
+          echo "================================"
+          echo "Manual approval received!"
+          echo "Starting production deployment..."
+          echo "Application deployed successfully!"
+          echo "================================"
