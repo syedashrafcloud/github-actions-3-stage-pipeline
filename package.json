@@ -1,0 +1,9 @@
+{
+  "name": "github-actions-demo",
+  "version": "1.0.0",
+  "description": "GitHub Actions sequential pipeline demo",
+  "scripts": {
+    "build": "node --check app.js",
+    "test": "node --test"
+  }
+}
